@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar ou Criar Conta | IndieHub</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: #090d16; background-image: radial-gradient(circle at top, #172554 0%, #090d16 65%); color: #e2e8f0; min-height: 100vh; display: flex; flex-direction: column; }
+        .container { width: 92%; max-width: 1150px; margin: 0 auto; }
+
+        .navbar { background-color: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(56, 189, 248, 0.15); padding: 0.9rem 0; }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: 800; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.4rem; }
+        .logo .highlight { background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .back-link { color: #94a3b8; text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+        .back-link:hover { color: #38bdf8; }
+
+        .auth-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2.5rem 1rem; }
+        .auth-card { width: 100%; max-width: 470px; background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 2rem; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55); }
+        .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #090d16; padding: 0.35rem; border-radius: 10px; border: 1px solid #1f2937; margin-bottom: 1.5rem; }
+        .tab-btn { background: transparent; border: none; color: #94a3b8; padding: 0.65rem; font-size: 0.95rem; font-weight: 700; border-radius: 8px; cursor: pointer; }
+        .tab-btn.active { background: #1e293b; color: #38bdf8; }
+
+        .form-header { margin-bottom: 1.3rem; }
+        .form-header h2 { color: #fff; font-size: 1.4rem; margin-bottom: 0.2rem; }
+        .form-header p { color: #94a3b8; font-size: 0.88rem; }
+
+        .account-type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 0.3rem; }
+        .type-option input { display: none; }
+        .type-box { background: #090d16; border: 2px solid #1f2937; border-radius: 10px; padding: 0.85rem; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
+        .type-box strong { color: #f8fafc; font-size: 0.95rem; }
+        .type-box small { color: #64748b; font-size: 0.75rem; }
+        .type-option input:checked + .type-box { border-color: #38bdf8; background: rgba(56, 189, 248, 0.08); }
+        .type-option input:checked + .type-box strong { color: #38bdf8; }
+
+        .avatar-upload-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.1rem; background: #090d16; padding: 0.8rem; border-radius: 10px; border: 1px solid #1f2937; }
+        .avatar-preview { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #38bdf8; flex-shrink: 0; }
+
+        .form-group { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1.1rem; }
+        .form-group label { font-size: 0.86rem; font-weight: 600; color: #cbd5e1; }
+        .form-group input { background: #090d16; border: 1px solid #334155; color: #f8fafc; padding: 0.75rem 0.9rem; border-radius: 8px; font-size: 0.95rem; }
+        .form-group input:focus { outline: none; border-color: #38bdf8; }
+
+        .btn-submit { width: 100%; background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; border: none; padding: 0.85rem; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+        .auth-message { padding: 0.8rem; border-radius: 8px; font-size: 0.88rem; font-weight: 600; margin-bottom: 1.2rem; }
+        .auth-message.error { background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; }
+        .auth-message.success { background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #6ee7b7; }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-content">
+            <a href="index.html" class="logo">🎮 Indie<span class="highlight">Hub</span></a>
+            <a href="index.html" class="back-link">← Voltar para o Hub</a>
+        </div>
+    </header>
+
+    <main class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-tabs">
+                <button type="button" class="tab-btn active" id="tab-login" onclick="mudarAba('login')">Entrar</button>
+                <button type="button" class="tab-btn" id="tab-cadastro" onclick="mudarAba('cadastro')">Criar Conta</button>
+            </div>
+
+            <div id="auth-message" class="auth-message" style="display: none;"></div>
+
+            <form id="login-form">
+                <div class="form-header">
+                    <h2>Bem-vindo de volta!</h2>
+                    <p>Acesse sua conta no IndieHub.</p>
+                </div>
+                <div class="form-group"><label>E-mail</label><input type="email" id="login-email" required></div>
+                <div class="form-group"><label>Senha</label><input type="password" id="login-senha" required></div>
+                <button type="submit" id="btn-login" class="btn-submit">Entrar</button>
+            </form>
+
+            <form id="cadastro-form" style="display: none;">
+                <div class="form-header">
+                    <h2>Criar Nova Conta</h2>
+                    <p>Escolha entre perfil Casual ou Profissional.</p>
+                </div>
+                <div class="form-group">
+                    <label>Tipo de Perfil *</label>
+                    <div class="account-type-grid">
+                        <label class="type-option">
+                            <input type="radio" name="tipo_conta" value="casual" checked>
+                            <div class="type-box"><span>🕹️</span><strong>Casual</strong><small>Jogar e explorar</small></div>
+                        </label>
+                        <label class="type-option">
+                            <input type="radio" name="tipo_conta" value="profissional">
+                            <div class="type-box"><span>💻</span><strong>Profissional</strong><small>Criar jogos e estúdios</small></div>
+                        </label>
+                    </div>
+                </div>
+                <div class="avatar-upload-row">
+                    <img id="avatar-preview" src="https://placehold.co/150x150/1e293b/38bdf8?text=Avatar" class="avatar-preview">
+                    <div class="form-group" style="flex:1;margin-bottom:0;"><label>URL da Foto</label><input type="url" id="cad-foto" placeholder="https://..."></div>
+                </div>
+                <div class="form-group"><label>Nome *</label><input type="text" id="cad-nome" required></div>
+                <div class="form-group"><label>E-mail *</label><input type="email" id="cad-email" required></div>
+                <div class="form-group"><label>Senha *</label><input type="password" id="cad-senha" minlength="4" required></div>
+                <button type="submit" id="btn-cadastro" class="btn-submit">Finalizar Cadastro</button>
+            </form>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const sb = supabase.createClient('https://jrmghivoekfflxyeyklw.supabase.co', 'sb_publishable_ap-u9caR-U2078nM82E_7A_Ay1E5GpJ');
+        const DEFAULT_AVATAR = 'https://placehold.co/150x150/1e293b/38bdf8?text=Avatar';
+
+        async function hashSenha(s) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function mudarAba(aba) {
+            document.getElementById('auth-message').style.display = 'none';
+            const isLogin = aba === 'login';
+            document.getElementById('login-form').style.display = isLogin ? 'block' : 'none';
+            document.getElementById('cadastro-form').style.display = isLogin ? 'none' : 'block';
+            document.getElementById('tab-login').classList.toggle('active', isLogin);
+            document.getElementById('tab-cadastro').classList.toggle('active', !isLogin);
+        }
+
+        function msg(txt, tipo) {
+            const el = document.getElementById('auth-message');
+            el.textContent = txt;
+            el.className = `auth-message ${tipo}`;
+            el.style.display = 'block';
+        }
+
+        document.getElementById('cad-foto').addEventListener('input', e => {
+            document.getElementById('avatar-preview').src = e.target.value.trim() || DEFAULT_AVATAR;
+        });
+
+        document.getElementById('cadastro-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-cadastro');
+            btn.disabled = true; btn.textContent = 'Cadastrando...';
+
+            const { data, error } = await sb.from('usuarios').insert([{
+                nome: document.getElementById('cad-nome').value.trim(),
+                email: document.getElementById('cad-email').value.trim().toLowerCase(),
+                senha_hash: await hashSenha(document.getElementById('cad-senha').value),
+                tipo_conta: document.querySelector('input[name="tipo_conta"]:checked').value,
+                foto_url: document.getElementById('cad-foto').value.trim() || DEFAULT_AVATAR
+            }]).select().single();
+
+            if (error) {
+                msg(error.code === '23505' ? 'E-mail já cadastrado!' : error.message, 'error');
+                btn.disabled = false; btn.textContent = 'Finalizar Cadastro';
+                return;
+            }
+
+            localStorage.setItem('indiehub_user', JSON.stringify(data));
+            msg('Conta criada! Redirecionando...', 'success');
+            setTimeout(() => window.location.href = 'index.html', 800);
+        });
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-login');
+            btn.disabled = true; btn.textContent = 'Entrando...';
+
+            const { data, error } = await sb.from('usuarios').select('*')
+                .eq('email', document.getElementById('login-email').value.trim().toLowerCase())
+                .eq('senha_hash', await hashSenha(document.getElementById('login-senha').value))
+                .single();
+
+            if (error || !data) {
+                msg('E-mail ou senha inválidos.', 'error');
+                btn.disabled = false; btn.textContent = 'Entrar';
+                return;
+            }
+
+            localStorage.setItem('indiehub_user', JSON.stringify(data));
+            msg('Login realizado! Redirecionando...', 'success');
+            setTimeout(() => window.location.href = 'index.html', 700);
+        });
+    </script>
+</body>
+</html>

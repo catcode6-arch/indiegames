@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IndieHub | Vitrine de Jogos</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: #090d16; color: #e2e8f0; line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
+        .container { width: 92%; max-width: 1200px; margin: 0 auto; }
+
+        /* Navbar */
+        .navbar { background-color: rgba(15, 23, 42, 0.92); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(56, 189, 248, 0.15); padding: 0.9rem 0; position: sticky; top: 0; z-index: 100; }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { font-size: 1.55rem; font-weight: 800; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.4rem; }
+        .logo span { background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .nav-links { list-style: none; display: flex; align-items: center; gap: 1.3rem; flex-wrap: wrap; }
+        .nav-links a { color: #94a3b8; text-decoration: none; font-weight: 600; font-size: 0.92rem; transition: color 0.2s; }
+        .nav-links a:hover, .nav-links a.active { color: #fff; }
+        .btn-upload { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff !important; padding: 0.45rem 1.05rem; border-radius: 8px; font-weight: 700 !important; }
+
+        /* Botão do Perfil Logado na Navbar */
+        .user-chip { display: flex; align-items: center; gap: 0.55rem; background: #111827; border: 1px solid #334155; padding: 0.35rem 0.75rem; border-radius: 999px; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+        .user-chip:hover { border-color: #38bdf8; background: #1e293b; }
+        .user-chip img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 2px solid #38bdf8; }
+        .user-chip span.u-name { color: #fff; font-size: 0.88rem; font-weight: 700; }
+
+        /* Hero */
+        .hub-hero { position: relative; padding: 4rem 0 3rem; text-align: center; border-bottom: 1px solid #1e293b; background: radial-gradient(circle at top, #172554 0%, #090d16 70%); }
+        .hero-pill { display: inline-block; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); color: #38bdf8; font-size: 0.82rem; font-weight: 700; padding: 0.35rem 0.9rem; border-radius: 999px; margin-bottom: 1rem; }
+        .hub-hero h1 { font-size: 2.65rem; font-weight: 800; color: #fff; max-width: 750px; margin: 0 auto 0.8rem; line-height: 1.15; }
+        .hub-hero p { color: #94a3b8; max-width: 600px; margin: 0 auto 2rem; font-size: 1.05rem; }
+        .hero-actions { display: flex; justify-content: center; gap: 0.9rem; flex-wrap: wrap; }
+        .btn-hero { padding: 0.8rem 1.5rem; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 0.95rem; transition: transform 0.2s; }
+        .btn-hero:hover { transform: translateY(-2px); }
+        .btn-primary { background: #38bdf8; color: #090d16; }
+        .btn-secondary { background: #1e293b; color: #fff; border: 1px solid #334155; }
+
+        /* Atalhos Rápidos (Críticas, Anúncios, Catálogo, Conta) */
+        .quick-hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.1rem; margin-top: 2.2rem; }
+        .quick-card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 1.25rem; text-decoration: none; color: inherit; display: flex; align-items: center; gap: 1rem; transition: transform 0.2s, border-color 0.2s; cursor: pointer; text-align: left; }
+        .quick-card:hover { transform: translateY(-3px); border-color: #38bdf8; }
+        .quick-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.45rem; flex-shrink: 0; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.25); }
+        .quick-card h3 { color: #fff; font-size: 1.05rem; margin-bottom: 0.15rem; }
+        .quick-card p { color: #94a3b8; font-size: 0.82rem; line-height: 1.3; }
+
+        /* Destaque */
+        .featured-wrapper { margin-top: 2.2rem; }
+        .featured-card { display: grid; grid-template-columns: 1.3fr 1fr; background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 14px; overflow: hidden; text-decoration: none; color: inherit; transition: transform 0.25s; }
+        .featured-card:hover { transform: translateY(-4px); border-color: #38bdf8; }
+        .featured-banner { position: relative; min-height: 250px; }
+        .featured-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .featured-tag { position: absolute; top: 14px; left: 14px; background: linear-gradient(90deg, #f59e0b, #ea580c); color: #fff; font-size: 0.75rem; font-weight: 800; padding: 0.3rem 0.75rem; border-radius: 6px; text-transform: uppercase; }
+        .featured-info { padding: 2rem; display: flex; flex-direction: column; justify-content: center; }
+        .featured-top { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+        .featured-mini-cover { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; border: 2px solid #38bdf8; }
+        .featured-info h3 { font-size: 1.6rem; color: #fff; }
+        .featured-author { color: #38bdf8; font-size: 0.9rem; font-weight: 600; }
+        .featured-desc { color: #cbd5e1; font-size: 0.95rem; margin-bottom: 1.4rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .featured-cta { align-self: flex-start; background: #38bdf8; color: #090d16; font-weight: 800; font-size: 0.88rem; padding: 0.55rem 1.2rem; border-radius: 8px; }
+
+        /* Seções e Cards */
+        .section-block { padding: 2.8rem 0; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid #1e293b; padding-bottom: 0.8rem; }
+        .section-header h2 { font-size: 1.45rem; color: #fff; }
+        .section-link { color: #38bdf8; text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+
+        .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.6rem; }
+        .game-card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; overflow: hidden; text-decoration: none; color: inherit; display: flex; flex-direction: column; transition: transform 0.25s, border-color 0.25s; }
+        .game-card:hover { transform: translateY(-5px); border-color: #38bdf8; }
+        .card-banner-wrapper { position: relative; height: 160px; background: #0f172a; }
+        .card-banner-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .card-banner-gradient { position: absolute; inset: 0; background: linear-gradient(to top, #111827 5%, transparent 65%); }
+        .status-badge { position: absolute; top: 10px; right: 10px; font-size: 0.7rem; font-weight: 800; padding: 0.2rem 0.6rem; border-radius: 6px; text-transform: uppercase; background: rgba(16, 185, 129, 0.9); color: #022c22; }
+        .card-body { padding: 0 1.25rem 1.25rem; display: flex; flex-direction: column; flex: 1; }
+        .card-identity { display: flex; align-items: flex-end; gap: 0.85rem; margin-top: -34px; margin-bottom: 0.8rem; position: relative; z-index: 2; }
+        .mini-cover { width: 66px; height: 66px; border-radius: 12px; object-fit: cover; border: 3px solid #111827; background: #1e293b; flex-shrink: 0; }
+        .card-title { font-size: 1.15rem; font-weight: 700; color: #fff; }
+        .card-author { font-size: 0.82rem; color: #38bdf8; font-weight: 600; }
+        .card-tagline { font-size: 0.88rem; color: #94a3b8; margin-bottom: 1rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .card-footer { margin-top: auto; padding-top: 0.8rem; border-top: 1px solid #1f2937; display: flex; justify-content: space-between; font-size: 0.78rem; }
+        .card-genre { background: #1e293b; color: #cbd5e1; padding: 0.2rem 0.6rem; border-radius: 6px; font-weight: 600; }
+
+        .studios-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.2rem; }
+        .studio-mini-card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 1.2rem; display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit; transition: border-color 0.2s; }
+        .studio-mini-card:hover { border-color: #38bdf8; }
+        .studio-mini-card img { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; border: 2px solid #334155; }
+        .studio-mini-card h4 { color: #fff; font-size: 1.05rem; }
+        .studio-mini-card p { color: #94a3b8; font-size: 0.82rem; }
+
+        /* Modal de Gerenciamento da Conta */
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 250; padding: 1rem; }
+        .modal-card { background: #111827; border: 1px solid #334155; border-radius: 16px; width: 100%; max-width: 480px; padding: 1.8rem; max-height: 92vh; overflow-y: auto; }
+        .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; }
+        .modal-top h2 { color: #fff; font-size: 1.35rem; }
+        .btn-close { background: transparent; border: none; color: #94a3b8; font-size: 1.5rem; cursor: pointer; }
+
+        .account-preview-box { display: flex; align-items: center; gap: 1rem; background: #090d16; padding: 0.9rem; border-radius: 12px; border: 1px solid #1f2937; margin-bottom: 1.2rem; }
+        .account-preview-box img { width: 62px; height: 62px; border-radius: 50%; object-fit: cover; border: 2px solid #38bdf8; }
+        .form-group { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; }
+        .form-group label { font-size: 0.85rem; font-weight: 600; color: #cbd5e1; }
+        .form-group input, .form-group select { background: #090d16; border: 1px solid #334155; color: #fff; padding: 0.72rem; border-radius: 8px; font-size: 0.95rem; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #38bdf8; }
+
+        .btn-save-acc { width: 100%; background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; border: none; padding: 0.85rem; border-radius: 8px; font-size: 0.98rem; font-weight: 800; cursor: pointer; margin-bottom: 0.8rem; }
+        .account-switch-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; padding-top: 0.8rem; border-top: 1px solid #1f2937; }
+        .btn-switch { background: #1e293b; border: 1px solid #334155; color: #38bdf8; padding: 0.65rem; border-radius: 8px; font-weight: 700; font-size: 0.88rem; text-align: center; text-decoration: none; cursor: pointer; }
+        .btn-logout { background: rgba(239, 68, 68, 0.12); border: 1px solid #ef4444; color: #fca5a5; padding: 0.65rem; border-radius: 8px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
+
+        .footer { background: #060910; color: #64748b; padding: 1.8rem 0; font-size: 0.9rem; border-top: 1px solid #1e293b; margin-top: auto; text-align: center; }
+        @media (max-width: 800px) { .featured-card { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-content">
+            <a href="index.html" class="logo">🎮 Indie<span>Hub</span></a>
+            <nav>
+                <ul class="nav-links" id="nav-menu">
+                    <li><a href="index.html" class="active">Início</a></li>
+                    <li><a href="jogos.html">Explorar Jogos</a></li>
+                    <li><a href="anuncios.html">Anúncios</a></li>
+                    <li><a href="criticas.html">Críticas</a></li>
+                    <li><a href="login.html" class="btn-upload">Entrar / Criar Conta</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hub-hero">
+        <div class="container">
+            <span class="hero-pill">🚀 Comunidade Dev & Amigos</span>
+            <h1>Descubra Nossos Próximos Grandes Jogos</h1>
+            <p>Protótipos, lançamentos completos, trailers, críticas da comunidade e estúdios independentes.</p>
+            <div class="hero-actions">
+                <a href="jogos.html" class="btn-hero btn-primary">Explorar Catálogo</a>
+                <a href="anuncios.html" class="btn-hero btn-secondary">📢 Ver Anúncios</a>
+                <a href="criticas.html" class="btn-hero btn-secondary">🏆 Central de Críticas</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Painéis de Acesso Rápido -->
+    <section class="container">
+        <div class="quick-hub-grid">
+            <a href="criticas.html" class="quick-card">
+                <div class="quick-icon">🏆</div>
+                <div>
+                    <h3>Painel de Críticas</h3>
+                    <p>Veja o ranking estilo Metacritic e avalie os jogos em 8 critérios.</p>
+                </div>
+            </a>
+
+            <a href="anuncios.html" class="quick-card">
+                <div class="quick-icon">📢</div>
+                <div>
+                    <h3>Mural de Anúncios</h3>
+                    <p>Teasers, trailers do YouTube, álbuns de fotos e posts da equipe.</p>
+                </div>
+            </a>
+
+            <div class="quick-card" onclick="abrirPainelConta()">
+                <div class="quick-icon">👤</div>
+                <div>
+                    <h3 id="quick-acc-title">Sua Conta</h3>
+                    <p id="quick-acc-sub">Faça login, edite seu perfil ou troque de conta.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Destaque Mais Recente -->
+    <section id="featured-section" class="container featured-wrapper" style="display: none;"></section>
+
+    <!-- Últimos Lançamentos -->
+    <section class="container section-block">
+        <div class="section-header">
+            <h2>Últimos Lançamentos</h2>
+            <a href="jogos.html" class="section-link">Ver todos os jogos →</a>
+        </div>
+        <div id="recent-games-grid" class="games-grid"></div>
+    </section>
+
+    <!-- Estúdios -->
+    <section class="container section-block" style="padding-top: 0;">
+        <div class="section-header">
+            <h2>Estúdios da Comunidade</h2>
+        </div>
+        <div id="studios-grid" class="studios-grid"></div>
+    </section>
+
+    <!-- Modal de Edição / Troca de Conta -->
+    <div class="modal-backdrop" id="account-modal">
+        <div class="modal-card">
+            <div class="modal-top">
+                <h2>⚙️ Minha Conta</h2>
+                <button type="button" class="btn-close" onclick="fecharPainelConta()">✕</button>
+            </div>
+
+            <div class="account-preview-box">
+                <img id="edit-avatar-preview" src="https://placehold.co/150x150/1e293b/38bdf8?text=U">
+                <div>
+                    <strong id="edit-display-email" style="color:#fff;display:block;font-size:0.95rem;">usuario@email.com</strong>
+                    <span id="edit-display-role" style="color:#38bdf8;font-size:0.8rem;font-weight:700;">Perfil</span>
+                </div>
+            </div>
+
+            <form id="edit-account-form">
+                <div class="form-group">
+                    <label>Nome ou Apelido</label>
+                    <input type="text" id="edit-nome" required>
+                </div>
+
+                <div class="form-group">
+                    <label>URL da Foto de Perfil</label>
+                    <input type="url" id="edit-foto" placeholder="https://...">
+                </div>
+
+                <div class="form-group">
+                    <label>Tipo de Conta</label>
+                    <select id="edit-tipo">
+                        <option value="casual">🕹️ Casual (Jogar, comentar e avaliar)</option>
+                        <option value="profissional">💻 Profissional (Criar jogos e estúdios)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Nova Senha (deixe em branco para manter a atual)</label>
+                    <input type="password" id="edit-senha" minlength="4" placeholder="••••••••">
+                </div>
+
+                <button type="submit" id="btn-save-account" class="btn-save-acc">Salvar Alterações</button>
+            </form>
+
+            <div class="account-switch-row">
+                <a href="login.html" class="btn-switch">🔄 Trocar de Conta</a>
+                <button type="button" class="btn-logout" onclick="sairDaConta()">🚪 Sair da Conta</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 <strong>IndieHub</strong> — Feito para compartilhar nossos jogos.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const sb = supabase.createClient('https://jrmghivoekfflxyeyklw.supabase.co', 'sb_publishable_ap-u9caR-U2078nM82E_7A_Ay1E5GpJ');
+        const DEFAULT_AVATAR = 'https://placehold.co/150x150/1e293b/38bdf8?text=U';
+
+        async function hashSenha(s) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function getUsuarioAtual() {
+            return JSON.parse(localStorage.getItem('indiehub_user') || 'null');
+        }
+
+        function renderMenu() {
+            const user = getUsuarioAtual();
+            if (!user) return;
+
+            const proLinks = user.tipo_conta === 'profissional'
+                ? `<li><a href="criar-studio.html" style="color:#38bdf8;">+ Estúdio</a></li><li><a href="publicar.html" class="btn-upload">+ Publicar Jogo</a></li>`
+                : '';
+
+            const badge = user.tipo_conta === 'profissional'
+                ? '<span style="background:#38bdf8;color:#090d16;font-size:0.68rem;padding:2px 6px;border-radius:4px;font-weight:800;">PRO</span>'
+                : '<span style="background:#334155;color:#cbd5e1;font-size:0.68rem;padding:2px 6px;border-radius:4px;font-weight:700;">CASUAL</span>';
+
+            document.getElementById('nav-menu').innerHTML = `
+                <li><a href="index.html" class="active">Início</a></li>
+                <li><a href="jogos.html">Explorar Jogos</a></li>
+                <li><a href="anuncios.html">Anúncios</a></li>
+                <li><a href="criticas.html">Críticas</a></li>
+                ${proLinks}
+                <li>
+                    <button type="button" class="user-chip" onclick="abrirPainelConta()" title="Editar perfil ou trocar de conta">
+                        <img src="${user.foto_url || DEFAULT_AVATAR}">
+                        <span class="u-name">${user.nome}</span>
+                        ${badge}
+                    </button>
+                </li>
+            `;
+
+            // Atualiza o card de atalho da conta
+            document.getElementById('quick-acc-title').textContent = `Olá, ${user.nome}`;
+            document.getElementById('quick-acc-sub').textContent = 'Clique para editar seu perfil ou trocar de conta.';
+        }
+
+        function abrirPainelConta() {
+            const user = getUsuarioAtual();
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            document.getElementById('edit-avatar-preview').src = user.foto_url || DEFAULT_AVATAR;
+            document.getElementById('edit-display-email').textContent = user.email;
+            document.getElementById('edit-display-role').textContent = user.tipo_conta === 'profissional' ? '💻 Conta Profissional' : '🕹️ Conta Casual';
+
+            document.getElementById('edit-nome').value = user.nome || '';
+            document.getElementById('edit-foto').value = user.foto_url || '';
+            document.getElementById('edit-tipo').value = user.tipo_conta || 'casual';
+            document.getElementById('edit-senha').value = '';
+
+            document.getElementById('account-modal').style.display = 'flex';
+        }
+
+        function fecharPainelConta() {
+            document.getElementById('account-modal').style.display = 'none';
+        }
+
+        function sairDaConta() {
+            localStorage.removeItem('indiehub_user');
+            window.location.reload();
+        }
+
+        document.getElementById('edit-foto').addEventListener('input', (e) => {
+            document.getElementById('edit-avatar-preview').src = e.target.value.trim() || DEFAULT_AVATAR;
+        });
+
+        document.getElementById('edit-account-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const user = getUsuarioAtual();
+            if (!user) return;
+
+            const btn = document.getElementById('btn-save-account');
+            btn.disabled = true; btn.textContent = 'Salvando...';
+
+            const novoNome = document.getElementById('edit-nome').value.trim();
+            const novaFoto = document.getElementById('edit-foto').value.trim() || DEFAULT_AVATAR;
+            const novoTipo = document.getElementById('edit-tipo').value;
+            const novaSenha = document.getElementById('edit-senha').value;
+
+            const updates = {
+                nome: novoNome,
+                foto_url: novaFoto,
+                tipo_conta: novoTipo
+            };
+
+            if (novaSenha.length > 0) {
+                updates.senha_hash = await hashSenha(novaSenha);
+            }
+
+            const { data, error } = await sb.from('usuarios')
+                .update(updates)
+                .eq('id', user.id)
+                .select()
+                .single();
+
+            if (error) {
+                alert('Erro ao atualizar perfil: ' + error.message);
+                btn.disabled = false; btn.textContent = 'Salvar Alterações';
+                return;
+            }
+
+            localStorage.setItem('indiehub_user', JSON.stringify(data));
+            alert('Perfil atualizado com sucesso!');
+            window.location.reload();
+        });
+
+        async function carregarHome() {
+            const { data: jogos } = await sb.from('jogos').select('*').order('criado_em', { ascending: false }).limit(6);
+            const grid = document.getElementById('recent-games-grid');
+
+            if (!jogos || jogos.length === 0) {
+                grid.innerHTML = '<p style="color:#94a3b8;">Nenhum jogo publicado ainda.</p>';
+            } else {
+                const destaque = jogos[0];
+                const capaDest = destaque.capa_url || 'https://placehold.co/200x200/1e293b/38bdf8?text=Jogo';
+                const banDest = destaque.banner_url || (destaque.screenshots?.[0]) || capaDest;
+                const featSec = document.getElementById('featured-section');
+                featSec.style.display = 'block';
+                featSec.innerHTML = `
+                    <a href="jogo.html?id=${destaque.id}" class="featured-card">
+                        <div class="featured-banner"><img src="${banDest}"><span class="featured-tag">🔥 Mais Recente</span></div>
+                        <div class="featured-info">
+                            <div class="featured-top">
+                                <img src="${capaDest}" class="featured-mini-cover">
+                                <div><h3>${destaque.titulo}</h3><span class="featured-author">por ${destaque.autor}</span></div>
+                            </div>
+                            <p class="featured-desc">${destaque.subtitulo || destaque.descricao || ''}</p>
+                            <span class="featured-cta">Ver Página do Jogo →</span>
+                        </div>
+                    </a>`;
+
+                grid.innerHTML = jogos.map(j => {
+                    const mini = j.capa_url || 'https://placehold.co/200x200/1e293b/38bdf8?text=Jogo';
+                    const ban = j.banner_url || (j.screenshots?.[0]) || mini;
+                    return `
+                        <a href="jogo.html?id=${j.id}" class="game-card">
+                            <div class="card-banner-wrapper">
+                                <img src="${ban}" class="card-banner-img">
+                                <div class="card-banner-gradient"></div>
+                                <span class="status-badge">${j.status || 'Lançado'}</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="card-identity">
+                                    <img src="${mini}" class="mini-cover">
+                                    <div><h3 class="card-title">${j.titulo}</h3><span class="card-author">${j.autor}</span></div>
+                                </div>
+                                <p class="card-tagline">${j.subtitulo || 'Clique para ver detalhes e baixar.'}</p>
+                                <div class="card-footer">
+                                    <span class="card-genre">${j.genero || 'Indie'}</span>
+                                    <span style="color:#64748b;">${j.plataformas || 'PC'}</span>
+                                </div>
+                            </div>
+                        </a>`;
+                }).join('');
+            }
+
+            const { data: estudios } = await sb.from('estudios').select('*').order('criado_em', { ascending: false }).limit(6);
+            const sGrid = document.getElementById('studios-grid');
+            if (!estudios || estudios.length === 0) {
+                sGrid.innerHTML = '<p style="color:#94a3b8;">Nenhum estúdio cadastrado ainda.</p>';
+            } else {
+                sGrid.innerHTML = estudios.map(e => `
+                    <a href="studio.html?id=${e.id}" class="studio-mini-card">
+                        <img src="${e.logo_url || 'https://placehold.co/100x100/1e293b/38bdf8?text=Studio'}">
+                        <div><h4>${e.nome}</h4><p>${e.tagline || 'Estúdio Indie'}</p></div>
+                    </a>`).join('');
+            }
+        }
+
+        renderMenu();
+        carregarHome();
+    </script>
+</body>
+</html>

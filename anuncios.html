@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anúncios & Novidades | IndieHub</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: #090d16; color: #e2e8f0; line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
+        .container { width: 92%; max-width: 900px; margin: 0 auto; }
+
+        /* Navbar */
+        .navbar { background-color: rgba(15, 23, 42, 0.9); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(56, 189, 248, 0.15); padding: 0.9rem 0; position: sticky; top: 0; z-index: 100; }
+        .nav-content { width: 92%; max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { font-size: 1.55rem; font-weight: 800; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.4rem; }
+        .logo span { background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .nav-links { list-style: none; display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; }
+        .nav-links a { color: #94a3b8; text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+        .nav-links a:hover, .nav-links a.active { color: #fff; }
+        .btn-upload { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff !important; padding: 0.45rem 1.1rem; border-radius: 8px; font-weight: 700 !important; }
+
+        /* Cabeçalho do Feed */
+        .feed-header { padding: 3rem 0 2rem; border-bottom: 1px solid #1e293b; background: radial-gradient(circle at top, #172554 0%, #090d16 75%); }
+        .feed-header-inner { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .feed-header h1 { font-size: 2.2rem; color: #fff; }
+        .feed-header p { color: #94a3b8; font-size: 0.98rem; }
+
+        .btn-new-ad { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; border: none; padding: 0.85rem 1.5rem; border-radius: 10px; font-size: 1rem; font-weight: 800; cursor: pointer; box-shadow: 0 6px 20px rgba(56, 189, 248, 0.3); transition: transform 0.2s; }
+        .btn-new-ad:hover { transform: translateY(-2px); }
+
+        /* Modal de Publicação */
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 200; padding: 1rem; }
+        .modal-card { background: #111827; border: 1px solid #334155; border-radius: 16px; width: 100%; max-width: 620px; padding: 1.8rem; max-height: 90vh; overflow-y: auto; }
+        .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; }
+        .modal-top h2 { color: #fff; font-size: 1.4rem; }
+        .btn-close { background: transparent; border: none; color: #94a3b8; font-size: 1.5rem; cursor: pointer; }
+
+        /* Seletor dos 5 Tipos de Anúncio */
+        .type-pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 0.5rem; margin-bottom: 1.4rem; }
+        .type-pill { background: #090d16; border: 1px solid #334155; color: #94a3b8; padding: 0.65rem 0.4rem; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; text-align: center; transition: all 0.2s; }
+        .type-pill.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.12); color: #38bdf8; }
+
+        .form-group { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; }
+        .form-group label { font-size: 0.86rem; font-weight: 600; color: #cbd5e1; }
+        .form-group input, .form-group textarea { background: #090d16; border: 1px solid #334155; color: #fff; padding: 0.75rem; border-radius: 8px; font-size: 0.95rem; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: #38bdf8; }
+        .btn-publish-ad { width: 100%; background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; border: none; padding: 0.9rem; border-radius: 8px; font-size: 1rem; font-weight: 800; cursor: pointer; }
+
+        /* Cards do Feed */
+        .feed-list { padding: 2.2rem 0 4rem; display: flex; flex-direction: column; gap: 1.6rem; flex: 1; }
+        .ad-card { background: #111827; border: 1px solid #1f2937; border-radius: 16px; overflow: hidden; }
+        .ad-card-header { padding: 1.1rem 1.4rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f2937; }
+        .author-box { display: flex; align-items: center; gap: 0.75rem; }
+        .author-box img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid #38bdf8; }
+        .author-box strong { color: #fff; display: block; font-size: 0.98rem; line-height: 1.2; }
+        .author-box small { color: #64748b; font-size: 0.78rem; }
+
+        .ad-type-badge { font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.65rem; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.4px; }
+        .badge-teaser { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border: 1px solid #a855f7; }
+        .badge-teaser_trailer { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid #f59e0b; }
+        .badge-trailer { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid #ef4444; }
+        .badge-album { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid #10b981; }
+        .badge-post { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid #38bdf8; }
+
+        .ad-content { padding: 1.4rem; }
+        .ad-title { font-size: 1.45rem; color: #fff; margin-bottom: 0.8rem; }
+
+        /* Mídias Específicas */
+        .single-teaser-img { width: 100%; max-height: 520px; object-fit: cover; border-radius: 10px; display: block; }
+        .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 10px; }
+        .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+
+        .album-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.65rem; }
+        .album-grid img { width: 100%; height: 220px; object-fit: cover; border-radius: 8px; cursor: pointer; transition: transform 0.2s; }
+        .album-grid img:hover { transform: scale(1.02); }
+
+        .highlight-post-box { background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(129, 140, 248, 0.08)); border-left: 4px solid #38bdf8; padding: 1.4rem 1.6rem; border-radius: 10px; font-size: 1.15rem; color: #f8fafc; white-space: pre-line; }
+
+        /* Barra de Like, Deslike e Comentários */
+        .ad-actions-bar { padding: 0.85rem 1.4rem; border-top: 1px solid #1f2937; background: #0c1220; display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+        .vote-btn { background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 0.45rem 0.95rem; border-radius: 8px; font-size: 0.88rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; transition: all 0.2s; }
+        .vote-btn:hover { border-color: #38bdf8; }
+        .vote-btn.active-like { background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #34d399; }
+        .vote-btn.active-dislike { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fca5a5; }
+        .comment-toggle-btn { margin-left: auto; background: transparent; border: none; color: #94a3b8; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
+        .comment-toggle-btn:hover { color: #38bdf8; }
+
+        /* Seção de Comentários */
+        .comments-drawer { padding: 1.2rem 1.4rem; background: #090d16; border-top: 1px solid #1f2937; }
+        .comment-input-row { display: flex; gap: 0.6rem; margin-bottom: 1rem; }
+        .comment-input-row input { flex: 1; background: #111827; border: 1px solid #334155; color: #fff; padding: 0.65rem 0.9rem; border-radius: 8px; font-size: 0.9rem; }
+        .comment-input-row button { background: #38bdf8; color: #090d16; border: none; padding: 0 1.1rem; border-radius: 8px; font-weight: 800; cursor: pointer; }
+        .comment-item { display: flex; gap: 0.7rem; padding: 0.7rem 0; border-bottom: 1px solid #1e293b; }
+        .comment-item:last-child { border-bottom: none; }
+        .comment-item img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+        .comment-body strong { color: #38bdf8; font-size: 0.85rem; }
+        .comment-body p { color: #cbd5e1; font-size: 0.9rem; }
+
+        .footer { background: #060910; color: #64748b; text-align: center; padding: 1.5rem 0; font-size: 0.9rem; border-top: 1px solid #1e293b; }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-content">
+            <a href="index.html" class="logo">🎮 Indie<span>Hub</span></a>
+            <nav>
+                <ul class="nav-links" id="nav-menu">
+                    <li><a href="index.html">Início</a></li>
+                    <li><a href="jogos.html">Explorar Jogos</a></li>
+                    <li><a href="anuncios.html" class="active">Anúncios</a></li>
+                    <li><a href="criticas.html">Críticas</a></li>
+                    <li><a href="login.html" class="btn-upload">Entrar / Criar Conta</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="feed-header">
+        <div class="container feed-header-inner">
+            <div>
+                <h1>📢 Anúncios & Novidades</h1>
+                <p>Teasers, trailers oficiais, álbuns de desenvolvimento e comunicados.</p>
+            </div>
+            <button type="button" class="btn-new-ad" onclick="abrirModalAnuncio()">+ Novo Anúncio</button>
+        </div>
+    </section>
+
+    <!-- Modal de Criação de Anúncio -->
+    <div class="modal-backdrop" id="ad-modal">
+        <div class="modal-card">
+            <div class="modal-top">
+                <h2>Publicar Anúncio</h2>
+                <button type="button" class="btn-close" onclick="fecharModalAnuncio()">✕</button>
+            </div>
+
+            <!-- 5 Opções de Anúncio -->
+            <div class="type-pills">
+                <button type="button" class="type-pill active" data-type="teaser" onclick="selecionarTipo('teaser')">🖼️ Teaser</button>
+                <button type="button" class="type-pill" data-type="teaser_trailer" onclick="selecionarTipo('teaser_trailer')">🎞️ Teaser Trailer</button>
+                <button type="button" class="type-pill" data-type="trailer" onclick="selecionarTipo('trailer')">🎬 Trailer</button>
+                <button type="button" class="type-pill" data-type="album" onclick="selecionarTipo('album')">📸 Álbum</button>
+                <button type="button" class="type-pill" data-type="post" onclick="selecionarTipo('post')">✨ Post</button>
+            </div>
+
+            <form id="ad-form">
+                <!-- Campo Título (Trailer e Álbum) -->
+                <div class="form-group" id="field-titulo" style="display: none;">
+                    <label>Título *</label>
+                    <input type="text" id="ad-titulo" placeholder="Ex: Trailer Oficial de Lançamento">
+                </div>
+
+                <!-- Campo 1 Imagem (Teaser) -->
+                <div class="form-group" id="field-imagem">
+                    <label>URL da Imagem do Teaser *</label>
+                    <input type="url" id="ad-imagem" placeholder="https://i.imgur.com/teaser.png">
+                </div>
+
+                <!-- Campo Múltiplas Imagens (Álbum) -->
+                <div class="form-group" id="field-album" style="display: none;">
+                    <label>URLs das Imagens do Álbum (separadas por vírgula) *</label>
+                    <textarea id="ad-album" rows="3" placeholder="https://img1.png, https://img2.png, https://img3.png"></textarea>
+                </div>
+
+                <!-- Campo YouTube (Teaser Trailer e Trailer) -->
+                <div class="form-group" id="field-youtube" style="display: none;">
+                    <label>Link do Vídeo no YouTube *</label>
+                    <input type="url" id="ad-youtube" placeholder="https://www.youtube.com/watch?v=...">
+                </div>
+
+                <!-- Campo Texto em Destaque (Post) -->
+                <div class="form-group" id="field-texto" style="display: none;">
+                    <label>Texto em Destaque *</label>
+                    <textarea id="ad-texto" rows="4" placeholder="Escreva seu anúncio ou novidade para a comunidade..."></textarea>
+                </div>
+
+                <button type="submit" id="btn-submit-ad" class="btn-publish-ad">Publicar Agora</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Feed de Publicações -->
+    <main class="container feed-list" id="feed-list">
+        <p style="color:#94a3b8;text-align:center;">Carregando anúncios...</p>
+    </main>
+
+    <footer class="footer"><div class="container"><p>&copy; 2026 IndieHub — Central de Novidades</p></div></footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const sb = supabase.createClient('https://jrmghivoekfflxyeyklw.supabase.co', 'sb_publishable_ap-u9caR-U2078nM82E_7A_Ay1E5GpJ');
+        const user = JSON.parse(localStorage.getItem('indiehub_user') || 'null');
+        let tipoSelecionado = 'teaser';
+
+        const LABELS_TIPO = {
+            teaser: '🖼️ Teaser',
+            teaser_trailer: '🎞️ Teaser Trailer',
+            trailer: '🎬 Trailer Oficial',
+            album: '📸 Álbum',
+            post: '✨ Comunicado'
+        };
+
+        function renderMenu() {
+            if (!user) return;
+            const proLinks = user.tipo_conta === 'profissional'
+                ? `<li><a href="criar-studio.html" style="color:#38bdf8;">+ Estúdio</a></li><li><a href="publicar.html" class="btn-upload">+ Publicar Jogo</a></li>`
+                : '';
+            document.getElementById('nav-menu').innerHTML = `
+                <li><a href="index.html">Início</a></li>
+                <li><a href="jogos.html">Explorar Jogos</a></li>
+                <li><a href="anuncios.html" class="active">Anúncios</a></li>
+                <li><a href="criticas.html">Críticas</a></li>
+                ${proLinks}
+                <li style="display:flex;align-items:center;gap:0.5rem;">
+                    <img src="${user.foto_url}" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #38bdf8;">
+                    <span style="color:#fff;font-size:0.9rem;">${user.nome}</span>
+                </li>
+                <li><a href="#" onclick="localStorage.removeItem('indiehub_user');location.reload();" style="color:#f87171;">Sair</a></li>
+            `;
+        }
+
+        function abrirModalAnuncio() {
+            if (!user) {
+                alert('Faça login para publicar um anúncio!');
+                window.location.href = 'login.html';
+                return;
+            }
+            document.getElementById('ad-modal').style.display = 'flex';
+        }
+
+        function fecharModalAnuncio() {
+            document.getElementById('ad-modal').style.display = 'none';
+        }
+
+        function selecionarTipo(tipo) {
+            tipoSelecionado = tipo;
+            document.querySelectorAll('.type-pill').forEach(p => p.classList.toggle('active', p.dataset.type === tipo));
+
+            // Mostra apenas os campos correspondentes à opção escolhida
+            document.getElementById('field-titulo').style.display = (tipo === 'trailer' || tipo === 'album') ? 'flex' : 'none';
+            document.getElementById('field-imagem').style.display = (tipo === 'teaser') ? 'flex' : 'none';
+            document.getElementById('field-album').style.display = (tipo === 'album') ? 'flex' : 'none';
+            document.getElementById('field-youtube').style.display = (tipo === 'teaser_trailer' || tipo === 'trailer') ? 'flex' : 'none';
+            document.getElementById('field-texto').style.display = (tipo === 'post') ? 'flex' : 'none';
+        }
+
+        function extrairEmbedYoutube(url) {
+            if (!url) return '';
+            const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            return match ? `https://www.youtube.com/embed/${match[1]}` : '';
+        }
+
+        // Publicar Novo Anúncio
+        document.getElementById('ad-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-ad');
+            btn.disabled = true; btn.textContent = 'Publicando...';
+
+            const titulo = document.getElementById('ad-titulo').value.trim();
+            const imagem = document.getElementById('ad-imagem').value.trim();
+            const albumRaw = document.getElementById('ad-album').value.trim();
+            const youtube = document.getElementById('ad-youtube').value.trim();
+            const texto = document.getElementById('ad-texto').value.trim();
+
+            let imagensArray = [];
+            if (tipoSelecionado === 'teaser' && imagem) imagensArray = [imagem];
+            if (tipoSelecionado === 'album' && albumRaw) imagensArray = albumRaw.split(',').map(s => s.trim()).filter(Boolean);
+
+            const { error } = await sb.from('anuncios').insert([{
+                autor_id: user.id,
+                autor_nome: user.nome,
+                autor_foto: user.foto_url,
+                autor_tipo: user.tipo_conta,
+                tipo: tipoSelecionado,
+                titulo: (tipoSelecionado === 'trailer' || tipoSelecionado === 'album') ? titulo : null,
+                conteudo: (tipoSelecionado === 'post') ? texto : null,
+                imagens: imagensArray,
+                youtube_url: (tipoSelecionado === 'teaser_trailer' || tipoSelecionado === 'trailer') ? youtube : null
+            }]);
+
+            if (error) {
+                alert('Erro ao publicar: ' + error.message);
+                btn.disabled = false; btn.textContent = 'Publicar Agora';
+            } else {
+                fecharModalAnuncio();
+                document.getElementById('ad-form').reset();
+                btn.disabled = false; btn.textContent = 'Publicar Agora';
+                carregarFeed();
+            }
+        });
+
+        // Sistema de Like / Deslike
+        async function votar(anuncioId, tipoVoto) {
+            if (!user) {
+                alert('Faça login para curtir ou dar deslike!');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const { data: votoAtual } = await sb.from('anuncios_votos')
+                .select('*')
+                .eq('anuncio_id', anuncioId)
+                .eq('usuario_id', user.id)
+                .maybeSingle();
+
+            if (votoAtual) {
+                if (votoAtual.tipo_voto === tipoVoto) {
+                    // Remove voto se clicar no mesmo botão
+                    await sb.from('anuncios_votos').delete().eq('id', votoAtual.id);
+                } else {
+                    // Troca de like para dislike (ou vice-versa)
+                    await sb.from('anuncios_votos').update({ tipo_voto: tipoVoto }).eq('id', votoAtual.id);
+                }
+            } else {
+                await sb.from('anuncios_votos').insert([{
+                    anuncio_id: anuncioId,
+                    usuario_id: user.id,
+                    tipo_voto: tipoVoto
+                }]);
+            }
+
+            carregarFeed();
+        }
+
+        // Enviar Comentário
+        async function enviarComentario(e, anuncioId) {
+            e.preventDefault();
+            if (!user) {
+                alert('Faça login para comentar!');
+                window.location.href = 'login.html';
+                return;
+            }
+            const input = document.getElementById(`comm-input-${anuncioId}`);
+            const texto = input.value.trim();
+            if (!texto) return;
+
+            await sb.from('anuncios_comentarios').insert([{
+                anuncio_id: anuncioId,
+                usuario_id: user.id,
+                usuario_nome: user.nome,
+                usuario_foto: user.foto_url,
+                texto: texto
+            }]);
+
+            input.value = '';
+            carregarFeed();
+        }
+
+        async function carregarFeed() {
+            const [{ data: anuncios }, { data: votos }, { data: comentarios }] = await Promise.all([
+                sb.from('anuncios').select('*').order('criado_em', { ascending: false }),
+                sb.from('anuncios_votos').select('*'),
+                sb.from('anuncios_comentarios').select('*').order('criado_em', { ascending: true })
+            ]);
+
+            const feed = document.getElementById('feed-list');
+            if (!anuncios || anuncios.length === 0) {
+                feed.innerHTML = '<p style="color:#94a3b8;text-align:center;">Nenhum anúncio publicado ainda. Clique em "+ Novo Anúncio" para começar!</p>';
+                return;
+            }
+
+            feed.innerHTML = anuncios.map(ad => {
+                const votosAd = (votos || []).filter(v => v.anuncio_id === ad.id);
+                const likes = votosAd.filter(v => v.tipo_voto === 'like').length;
+                const dislikes = votosAd.filter(v => v.tipo_voto === 'dislike').length;
+                const meuVoto = user ? votosAd.find(v => v.usuario_id === user.id)?.tipo_voto : null;
+
+                const commsAd = (comentarios || []).filter(c => c.anuncio_id === ad.id);
+
+                // Monta o corpo conforme o tipo de anúncio
+                let corpoHtml = '';
+                if (ad.tipo === 'teaser' && ad.imagens?.[0]) {
+                    corpoHtml = `<img src="${ad.imagens[0]}" class="single-teaser-img">`;
+                } else if (ad.tipo === 'teaser_trailer') {
+                    corpoHtml = `<div class="video-wrapper"><iframe src="${extrairEmbedYoutube(ad.youtube_url)}" allowfullscreen></iframe></div>`;
+                } else if (ad.tipo === 'trailer') {
+                    corpoHtml = `
+                        <h3 class="ad-title">${ad.titulo || 'Trailer'}</h3>
+                        <div class="video-wrapper"><iframe src="${extrairEmbedYoutube(ad.youtube_url)}" allowfullscreen></iframe></div>`;
+                } else if (ad.tipo === 'album') {
+                    corpoHtml = `
+                        <h3 class="ad-title">${ad.titulo || 'Álbum de Imagens'}</h3>
+                        <div class="album-grid">${(ad.imagens || []).map(img => `<img src="${img}" onclick="window.open('${img}', '_blank')">`).join('')}</div>`;
+                } else if (ad.tipo === 'post') {
+                    corpoHtml = `<div class="highlight-post-box">${ad.conteudo || ''}</div>`;
+                }
+
+                const dataFormatada = new Date(ad.criado_em).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+                return `
+                    <article class="ad-card">
+                        <div class="ad-card-header">
+                            <div class="author-box">
+                                <img src="${ad.autor_foto || 'https://placehold.co/80x80/1e293b/38bdf8?text=U'}">
+                                <div>
+                                    <strong>${ad.autor_nome}</strong>
+                                    <small>${dataFormatada}</small>
+                                </div>
+                            </div>
+                            <span class="ad-type-badge badge-${ad.tipo}">${LABELS_TIPO[ad.tipo] || ad.tipo}</span>
+                        </div>
+
+                        <div class="ad-content">${corpoHtml}</div>
+
+                        <div class="ad-actions-bar">
+                            <button type="button" class="vote-btn ${meuVoto === 'like' ? 'active-like' : ''}" onclick="votar(${ad.id}, 'like')">
+                                👍 <span>${likes}</span>
+                            </button>
+                            <button type="button" class="vote-btn ${meuVoto === 'dislike' ? 'active-dislike' : ''}" onclick="votar(${ad.id}, 'dislike')">
+                                👎 <span>${dislikes}</span>
+                            </button>
+                            <span class="comment-toggle-btn">💬 ${commsAd.length} ${commsAd.length === 1 ? 'comentário' : 'comentários'}</span>
+                        </div>
+
+                        <div class="comments-drawer">
+                            <form class="comment-input-row" onsubmit="enviarComentario(event, ${ad.id})">
+                                <input type="text" id="comm-input-${ad.id}" placeholder="${user ? 'Escreva um comentário...' : 'Faça login para comentar...'}" ${!user ? 'disabled' : ''} required>
+                                <button type="submit" ${!user ? 'disabled' : ''}>Enviar</button>
+                            </form>
+                            <div>
+                                ${commsAd.map(c => `
+                                    <div class="comment-item">
+                                        <img src="${c.usuario_foto || 'https://placehold.co/60x60/1e293b/38bdf8?text=U'}">
+                                        <div class="comment-body">
+                                            <strong>${c.usuario_nome}</strong>
+                                            <p>${c.texto}</p>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        renderMenu();
+        carregarFeed();
+    </script>
+</body>
+</html>

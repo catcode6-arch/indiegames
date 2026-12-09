@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar Estúdio | IndieHub</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: #090d16; color: #e2e8f0; line-height: 1.6; }
+        .container { width: 92%; max-width: 1150px; margin: 0 auto; }
+
+        .navbar { background-color: #111827; border-bottom: 1px solid #1f2937; padding: 0.9rem 0; }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: 800; color: #fff; text-decoration: none; }
+        .logo span { color: #38bdf8; }
+        .nav-links { list-style: none; display: flex; gap: 1.5rem; }
+        .nav-links a { color: #cbd5e1; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+
+        .publish-container { max-width: 700px; margin: 3rem auto; background: #111827; padding: 2rem; border-radius: 14px; border: 1px solid #1f2937; }
+        .publish-container h1 { color: #fff; margin-bottom: 0.4rem; }
+        .subtitle { color: #94a3b8; margin-bottom: 1.8rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1.1rem; }
+        .form-group label { font-size: 0.88rem; font-weight: 600; color: #cbd5e1; }
+        .form-group input, .form-group textarea { background: #090d16; border: 1px solid #334155; color: #f8fafc; padding: 0.75rem; border-radius: 8px; font-size: 0.95rem; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: #38bdf8; }
+        .btn-publish { width: 100%; background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; border: none; padding: 0.95rem; border-radius: 8px; font-size: 1.05rem; font-weight: 800; cursor: pointer; }
+        .btn-publish:disabled { opacity: 0.6; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-content">
+            <a href="index.html" class="logo">🎮 Indie<span>Hub</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Início</a></li>
+                <li><a href="jogos.html">Explorar Jogos</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="publish-container" id="studio-box" style="display: none;">
+            <h1>🏢 Criar Página do Estúdio</h1>
+            <p class="subtitle">Crie a vitrine oficial da sua equipe ou marca independente.</p>
+
+            <form id="studio-form">
+                <div class="form-group"><label>Nome do Estúdio *</label><input type="text" id="nome" required></div>
+                <div class="form-group"><label>Slogan / Tagline</label><input type="text" id="tagline"></div>
+                <div class="form-group"><label>URL da Logo (Quadrada)</label><input type="url" id="logo_url"></div>
+                <div class="form-group"><label>URL do Banner</label><input type="url" id="banner_url"></div>
+                <div class="form-group"><label>Website ou Rede Social</label><input type="url" id="website"></div>
+                <div class="form-group"><label>Sobre o Estúdio *</label><textarea id="descricao" rows="5" required></textarea></div>
+                <button type="submit" id="btn-studio" class="btn-publish">Criar Página do Estúdio</button>
+            </form>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const sb = supabase.createClient('https://jrmghivoekfflxyeyklw.supabase.co', 'sb_publishable_ap-u9caR-U2078nM82E_7A_Ay1E5GpJ');
+        const user = JSON.parse(localStorage.getItem('indiehub_user') || 'null');
+
+        if (!user || user.tipo_conta !== 'profissional') {
+            alert('Acesso restrito: Apenas usuários Profissionais podem criar estúdios.');
+            window.location.href = 'login.html';
+        } else {
+            document.getElementById('studio-box').style.display = 'block';
+        }
+
+        document.getElementById('studio-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-studio');
+            btn.disabled = true; btn.textContent = 'Criando...';
+
+            const { data, error } = await sb.from('estudios').insert([{
+                criador_email: user.email,
+                nome: document.getElementById('nome').value.trim(),
+                tagline: document.getElementById('tagline').value.trim(),
+                logo_url: document.getElementById('logo_url').value.trim() || 'https://placehold.co/200x200/1e293b/38bdf8?text=Studio',
+                banner_url: document.getElementById('banner_url').value.trim() || 'https://placehold.co/1400x300/1e1b4b/38bdf8?text=Estudio+Indie',
+                website: document.getElementById('website').value.trim(),
+                descricao: document.getElementById('descricao').value.trim()
+            }]).select();
+
+            if (error) {
+                alert('Erro: ' + error.message);
+                btn.disabled = false; btn.textContent = 'Criar Página do Estúdio';
+            } else {
+                window.location.href = `studio.html?id=${data[0].id}`;
+            }
+        });
+    </script>
+</body>
+</html>

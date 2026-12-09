@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Críticas & Destaques | IndieHub</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: #090d16; color: #e2e8f0; line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
+        .container { width: 92%; max-width: 1200px; margin: 0 auto; }
+
+        .navbar { background-color: rgba(15, 23, 42, 0.9); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(56, 189, 248, 0.15); padding: 0.9rem 0; position: sticky; top: 0; z-index: 100; }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { font-size: 1.55rem; font-weight: 800; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.4rem; }
+        .logo span { background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .nav-links { list-style: none; display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; }
+        .nav-links a { color: #94a3b8; text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+        .nav-links a:hover, .nav-links a.active { color: #fff; }
+        .btn-upload { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff !important; padding: 0.45rem 1.1rem; border-radius: 8px; font-weight: 700 !important; }
+
+        .critic-hero { padding: 3.5rem 0 2.5rem; border-bottom: 1px solid #1e293b; background: radial-gradient(circle at top, #1e1b4b 0%, #090d16 75%); text-align: center; }
+        .critic-hero h1 { font-size: 2.4rem; color: #fff; margin-bottom: 0.5rem; }
+        .critic-hero p { color: #94a3b8; max-width: 640px; margin: 0 auto 1.6rem; }
+        .search-box { max-width: 500px; margin: 0 auto; }
+        .search-box input { width: 100%; background: #111827; border: 1px solid #334155; color: #fff; padding: 0.85rem 1.1rem; border-radius: 10px; font-size: 0.95rem; }
+        .search-box input:focus { outline: none; border-color: #38bdf8; }
+
+        /* Seção de Melhores por Categoria */
+        .awards-section { padding: 2.5rem 0 1rem; }
+        .section-title { font-size: 1.4rem; color: #fff; margin-bottom: 0.3rem; display: flex; align-items: center; gap: 0.5rem; }
+        .section-sub { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1.4rem; }
+
+        /* Card Campeão de Melhor Média */
+        .champion-card { background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%); border: 2px solid #f59e0b; border-radius: 16px; padding: 1.4rem 1.6rem; display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; text-decoration: none; color: inherit; margin-bottom: 1.4rem; box-shadow: 0 10px 30px rgba(245, 158, 11, 0.15); transition: transform 0.2s; flex-wrap: wrap; }
+        .champion-card:hover { transform: translateY(-3px); }
+        .champion-left { display: flex; align-items: center; gap: 1.1rem; }
+        .champion-cover { width: 78px; height: 78px; border-radius: 14px; object-fit: cover; border: 2px solid #f59e0b; }
+        .champion-pill { display: inline-block; background: #f59e0b; color: #451a03; font-size: 0.72rem; font-weight: 900; padding: 0.2rem 0.65rem; border-radius: 999px; text-transform: uppercase; margin-bottom: 0.3rem; }
+        .champion-left h3 { color: #fff; font-size: 1.45rem; line-height: 1.2; }
+        .champion-left span { color: #cbd5e1; font-size: 0.88rem; }
+        .champion-score { background: #10b981; color: #022c22; font-size: 1.7rem; font-weight: 900; padding: 0.6rem 1.1rem; border-radius: 12px; }
+
+        /* Grade dos 8 Critérios */
+        .awards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .award-card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 1rem; display: flex; align-items: center; gap: 0.9rem; text-decoration: none; color: inherit; transition: border-color 0.2s, transform 0.2s; }
+        .award-card:hover { border-color: #38bdf8; transform: translateY(-3px); }
+        .award-cover { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; border: 1px solid #334155; flex-shrink: 0; background: #0f172a; }
+        .award-info { flex: 1; min-width: 0; }
+        .award-category { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: #38bdf8; letter-spacing: 0.4px; }
+        .award-game-title { color: #fff; font-size: 1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .award-author { color: #64748b; font-size: 0.78rem; }
+        .award-score { background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #34d399; font-weight: 900; font-size: 1rem; padding: 0.3rem 0.6rem; border-radius: 8px; flex-shrink: 0; }
+
+        /* Ranking Geral */
+        .ranking-section { padding: 1.5rem 0 4rem; flex: 1; }
+        .critic-list { display: flex; flex-direction: column; gap: 1rem; }
+        .critic-row { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 1.1rem 1.4rem; display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; text-decoration: none; color: inherit; transition: transform 0.2s, border-color 0.2s; }
+        .critic-row:hover { transform: translateX(6px); border-color: #38bdf8; }
+
+        .row-left { display: flex; align-items: center; gap: 1.1rem; flex: 1; min-width: 0; }
+        .row-cover { width: 70px; height: 70px; border-radius: 12px; object-fit: cover; border: 2px solid #1f2937; flex-shrink: 0; background: #0f172a; }
+        .row-info { min-width: 0; }
+        .row-info h3 { color: #fff; font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .row-meta { color: #94a3b8; font-size: 0.85rem; margin-top: 0.2rem; }
+        .row-meta span { color: #38bdf8; font-weight: 600; }
+
+        .row-right { display: flex; align-items: center; gap: 1.2rem; flex-shrink: 0; }
+        .review-count { text-align: right; font-size: 0.82rem; color: #94a3b8; }
+        .review-count strong { display: block; color: #e2e8f0; font-size: 0.95rem; }
+
+        .meta-badge { width: 56px; height: 56px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 900; flex-shrink: 0; }
+        .score-high { background-color: #10b981; color: #022c22; }
+        .score-mid { background-color: #f59e0b; color: #451a03; }
+        .score-low { background-color: #ef4444; color: #ffffff; }
+        .score-none { background-color: #1e293b; color: #64748b; border: 1px solid #334155; font-size: 0.95rem; }
+
+        .footer { background: #060910; color: #64748b; text-align: center; padding: 1.5rem 0; font-size: 0.9rem; border-top: 1px solid #1e293b; }
+        @media (max-width: 650px) { .critic-row { flex-direction: column; align-items: flex-start; } .row-right { width: 100%; justify-content: space-between; border-top: 1px solid #1f2937; padding-top: 0.8rem; } }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-content">
+            <a href="index.html" class="logo">🎮 Indie<span>Hub</span></a>
+            <nav>
+                <ul class="nav-links" id="nav-menu">
+                    <li><a href="index.html">Início</a></li>
+                    <li><a href="jogos.html">Explorar Jogos</a></li>
+                    <li><a href="criticas.html" class="active">Críticas</a></li>
+                    <li><a href="login.html" class="btn-upload">Entrar / Criar Conta</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="critic-hero">
+        <div class="container">
+            <h1>🏆 Central de Críticas IndieHub</h1>
+            <p>Destaques por categoria e ranking geral baseado nas avaliações da comunidade.</p>
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="🔍 Filtrar jogo por nome ou criador...">
+            </div>
+        </div>
+    </section>
+
+    <!-- Quadro de Melhores por Critério + Melhor Média -->
+    <section class="container awards-section" id="awards-section" style="display: none;">
+        <h2 class="section-title">🌟 Melhores Avaliações por Categoria</h2>
+        <p class="section-sub">Os jogos com maior média em cada critério específico e no placar geral.</p>
+
+        <div id="best-overall-container"></div>
+        <div class="awards-grid" id="awards-grid"></div>
+    </section>
+
+    <!-- Ranking Completo -->
+    <main class="container ranking-section">
+        <h2 class="section-title" style="margin-bottom: 1rem;">📋 Todos os Jogos Avaliados</h2>
+        <div id="critic-list" class="critic-list">
+            <p style="color:#94a3b8;text-align:center;">Carregando ranking de críticas...</p>
+        </div>
+    </main>
+
+    <footer class="footer"><div class="container"><p>&copy; 2026 <strong>IndieHub</strong> — Críticas da Comunidade</p></div></footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const sb = supabase.createClient('https://jrmghivoekfflxyeyklw.supabase.co', 'sb_publishable_ap-u9caR-U2078nM82E_7A_Ay1E5GpJ');
+        let listaConsolidada = [];
+
+        const CRITERIOS = [
+            { key: 'nota_geral', label: 'Crítica Geral', icon: '🎯' },
+            { key: 'nota_historia', label: 'Melhor História', icon: '📖' },
+            { key: 'nota_mecanicas', label: 'Melhores Mecânicas', icon: '⚙️' },
+            { key: 'nota_ambientacao', label: 'Melhor Ambientação', icon: '🌌' },
+            { key: 'nota_bugs', label: 'Menos Bugs / Polimento', icon: '🛡️' },
+            { key: 'nota_arte', label: 'Melhor Arte', icon: '🎨' },
+            { key: 'nota_musica', label: 'Melhor Música', icon: '🎵' },
+            { key: 'nota_inovacao', label: 'Mais Inovador', icon: '💡' }
+        ];
+
+        function renderMenu() {
+            const user = JSON.parse(localStorage.getItem('indiehub_user') || 'null');
+            if (!user) return;
+            const proLinks = user.tipo_conta === 'profissional'
+                ? `<li><a href="criar-studio.html" style="color:#38bdf8;">+ Estúdio</a></li><li><a href="publicar.html" class="btn-upload">+ Publicar</a></li>`
+                : '';
+            document.getElementById('nav-menu').innerHTML = `
+                <li><a href="index.html">Início</a></li>
+                <li><a href="jogos.html">Explorar Jogos</a></li>
+                <li><a href="criticas.html" class="active">Críticas</a></li>
+                ${proLinks}
+                <li style="display:flex;align-items:center;gap:0.5rem;">
+                    <img src="${user.foto_url}" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #38bdf8;">
+                    <span style="color:#fff;font-size:0.9rem;">${user.nome}</span>
+                </li>
+                <li><a href="#" onclick="localStorage.removeItem('indiehub_user');location.reload();" style="color:#f87171;">Sair</a></li>
+            `;
+        }
+
+        function classeNota(media) {
+            if (media === null) return 'score-none';
+            if (media >= 7.5) return 'score-high';
+            if (media >= 5.0) return 'score-mid';
+            return 'score-low';
+        }
+
+        function renderDestaques(jogosAvaliados) {
+            if (jogosAvaliados.length === 0) return;
+
+            document.getElementById('awards-section').style.display = 'block';
+
+            // 1. Campeão de Melhor Média Geral
+            const campeao = [...jogosAvaliados].sort((a, b) => b.media - a.media)[0];
+            document.getElementById('best-overall-container').innerHTML = `
+                <a href="critica-jogo.html?id=${campeao.id}" class="champion-card">
+                    <div class="champion-left">
+                        <img src="${campeao.capa_url || 'https://placehold.co/150x150/1e293b/38bdf8?text=Jogo'}" class="champion-cover">
+                        <div>
+                            <span class="champion-pill">👑 Melhor Média Geral</span>
+                            <h3>${campeao.titulo}</h3>
+                            <span>por ${campeao.autor} • Baseado em ${campeao.totalCriticas} ${campeao.totalCriticas === 1 ? 'avaliação' : 'avaliações'}</span>
+                        </div>
+                    </div>
+                    <div class="champion-score">${campeao.media.toFixed(1)}</div>
+                </a>
+            `;
+
+            // 2. Melhor jogo em cada um dos 8 critérios específicos
+            document.getElementById('awards-grid').innerHTML = CRITERIOS.map(crit => {
+                const lider = [...jogosAvaliados].sort((a, b) => b.mediasPorCriterio[crit.key] - a.mediasPorCriterio[crit.key])[0];
+                const nota = lider.mediasPorCriterio[crit.key];
+
+                return `
+                    <a href="critica-jogo.html?id=${lider.id}" class="award-card">
+                        <img src="${lider.capa_url || 'https://placehold.co/120x120/1e293b/38bdf8?text=Jogo'}" class="award-cover">
+                        <div class="award-info">
+                            <div class="award-category">${crit.icon} ${crit.label}</div>
+                            <div class="award-game-title" title="${lider.titulo}">${lider.titulo}</div>
+                            <div class="award-author">${lider.autor}</div>
+                        </div>
+                        <div class="award-score">${nota.toFixed(1)}</div>
+                    </a>
+                `;
+            }).join('');
+        }
+
+        function renderLista(items) {
+            const container = document.getElementById('critic-list');
+            if (items.length === 0) {
+                container.innerHTML = '<p style="color:#94a3b8;text-align:center;">Nenhum jogo encontrado.</p>';
+                return;
+            }
+
+            container.innerHTML = items.map(item => {
+                const notaTexto = item.media !== null ? item.media.toFixed(1) : 'TBD';
+                const labelVeredito = item.media === null ? 'Sem avaliações'
+                    : (item.media >= 8.5 ? 'Aclamação Universal' : (item.media >= 7.0 ? 'Críticas Favoráveis' : (item.media >= 5.0 ? 'Críticas Mistas' : 'Críticas Negativas')));
+
+                return `
+                    <a href="critica-jogo.html?id=${item.id}" class="critic-row">
+                        <div class="row-left">
+                            <img src="${item.capa_url || 'https://placehold.co/150x150/1e293b/38bdf8?text=Jogo'}" class="row-cover">
+                            <div class="row-info">
+                                <h3>${item.titulo}</h3>
+                                <div class="row-meta">Criado por <span>${item.autor}</span> • ${item.genero || 'Indie'}</div>
+                            </div>
+                        </div>
+                        <div class="row-right">
+                            <div class="review-count">
+                                <strong>${labelVeredito}</strong>
+                                ${item.totalCriticas} ${item.totalCriticas === 1 ? 'crítica' : 'críticas'}
+                            </div>
+                            <div class="meta-badge ${classeNota(item.media)}">${notaTexto}</div>
+                        </div>
+                    </a>`;
+            }).join('');
+        }
+
+        async function carregarHubCriticas() {
+            const [{ data: jogos }, { data: criticas }] = await Promise.all([
+                sb.from('jogos').select('*').order('criado_em', { ascending: false }),
+                sb.from('criticas').select('*')
+            ]);
+
+            const mapaCriticas = {};
+            (criticas || []).forEach(c => {
+                if (!mapaCriticas[c.jogo_id]) mapaCriticas[c.jogo_id] = [];
+                mapaCriticas[c.jogo_id].push(c);
+            });
+
+            listaConsolidada = (jogos || []).map(j => {
+                const lista = mapaCriticas[j.id] || [];
+                const total = lista.length;
+                const media = total > 0 ? (lista.reduce((acc, c) => acc + Number(c.media_final), 0) / total) : null;
+
+                const mediasPorCriterio = {};
+                CRITERIOS.forEach(crit => {
+                    mediasPorCriterio[crit.key] = total > 0
+                        ? (lista.reduce((acc, c) => acc + Number(c[crit.key]), 0) / total)
+                        : 0;
+                });
+
+                return { ...j, media, totalCriticas: total, mediasPorCriterio };
+            });
+
+            listaConsolidada.sort((a, b) => {
+                if (a.media === null && b.media === null) return 0;
+                if (a.media === null) return 1;
+                if (b.media === null) return -1;
+                return b.media - a.media;
+            });
+
+            const avaliados = listaConsolidada.filter(j => j.media !== null);
+            renderDestaques(avaliados);
+            renderLista(listaConsolidada);
+        }
+
+        document.getElementById('search-input').addEventListener('input', e => {
+            const q = e.target.value.toLowerCase().trim();
+            renderLista(listaConsolidada.filter(j =>
+                (j.titulo || '').toLowerCase().includes(q) || (j.autor || '').toLowerCase().includes(q)
+            ));
+        });
+
+        renderMenu();
+        carregarHubCriticas();
+    </script>
+</body>
+</html>

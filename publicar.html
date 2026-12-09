@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publicar / Editar Jogo | IndieHub</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: #090d16; color: #e2e8f0; line-height: 1.6; }
+        .container { width: 92%; max-width: 1150px; margin: 0 auto; }
+
+        .navbar { background-color: #111827; border-bottom: 1px solid #1f2937; padding: 0.9rem 0; }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: 800; color: #fff; text-decoration: none; }
+        .logo span { color: #38bdf8; }
+        .nav-links { list-style: none; display: flex; gap: 1.5rem; }
+        .nav-links a { color: #cbd5e1; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+
+        .publish-container { max-width: 820px; margin: 3rem auto; background: #111827; padding: 2rem; border-radius: 14px; border: 1px solid #1f2937; }
+        .publish-container h1 { color: #fff; margin-bottom: 0.4rem; }
+        .subtitle { color: #94a3b8; margin-bottom: 1.8rem; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; }
+        .form-group.full { grid-column: 1 / -1; }
+        .form-group label { font-size: 0.88rem; font-weight: 600; color: #cbd5e1; }
+        .form-group input, .form-group textarea, .form-group select { background: #090d16; border: 1px solid #334155; color: #f8fafc; padding: 0.75rem; border-radius: 8px; font-size: 0.95rem; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: #38bdf8; }
+
+        /* Seção de Múltiplos Estúdios */
+        .studios-box { background: #090d16; border: 1px solid #334155; border-radius: 12px; padding: 1.2rem; margin-bottom: 1rem; }
+        .studio-row { display: grid; grid-template-columns: 1fr 1.3fr auto; gap: 0.7rem; align-items: center; margin-bottom: 0.7rem; }
+        .btn-add-studio { background: #1e293b; border: 1px dashed #38bdf8; color: #38bdf8; padding: 0.55rem 1rem; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+        .btn-add-studio:hover { background: rgba(56, 189, 248, 0.1); }
+        .btn-remove-row { background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; padding: 0.65rem 0.85rem; border-radius: 8px; cursor: pointer; font-weight: 700; }
+
+        /* Seletor de Tema e Cores */
+        .theme-box { background: #090d16; border: 1px solid #334155; border-radius: 12px; padding: 1.2rem; margin-bottom: 1rem; }
+        .presets-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.6rem 0 1.1rem; }
+        .preset-btn { display: flex; align-items: center; gap: 0.45rem; background: #111827; border: 1px solid #334155; color: #e2e8f0; padding: 0.4rem 0.75rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+        .preset-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+        .color-pickers-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+        .color-input-wrap { display: flex; align-items: center; gap: 0.75rem; background: #111827; padding: 0.5rem 0.8rem; border-radius: 8px; border: 1px solid #1f2937; }
+        .color-input-wrap input[type="color"] { width: 38px; height: 34px; border: none; background: transparent; cursor: pointer; }
+        .theme-preview-card { padding: 1rem 1.2rem; border-radius: 10px; border: 1px solid #38bdf8; display: flex; justify-content: space-between; align-items: center; }
+
+        .btn-publish { width: 100%; background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; border: none; padding: 0.95rem; border-radius: 8px; font-size: 1.05rem; font-weight: 800; cursor: pointer; }
+        .btn-publish:disabled { opacity: 0.6; cursor: not-allowed; }
+        @media (max-width: 650px) { .form-grid, .color-pickers-row, .studio-row { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-content">
+            <a href="index.html" class="logo">🎮 Indie<span>Hub</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Início</a></li>
+                <li><a href="jogos.html">Explorar Jogos</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="publish-container" id="publish-box" style="display: none;">
+            <h1 id="page-heading">Publicar Novo Jogo</h1>
+            <p class="subtitle" id="page-subtitle">Configure mídia, trailer do YouTube, estúdios envolvidos e cores da página.</p>
+
+            <form id="publish-form">
+                <div class="form-grid">
+                    <div class="form-group"><label>Nome do Jogo *</label><input type="text" id="titulo" required></div>
+                    <div class="form-group"><label>Criador Principal *</label><input type="text" id="autor" required></div>
+                    <div class="form-group full"><label>Frase de Efeito (Tagline)</label><input type="text" id="subtitulo"></div>
+                    <div class="form-group"><label>Gênero</label><input type="text" id="genero" placeholder="Ex: Plataforma, RPG"></div>
+                    <div class="form-group"><label>Plataformas</label><input type="text" id="plataformas" placeholder="Ex: Windows, Web"></div>
+                    <div class="form-group"><label>Engine</label><input type="text" id="engine" placeholder="Ex: Godot, Unity"></div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="status">
+                            <option value="Lançado">Lançado</option>
+                            <option value="Em Desenvolvimento">Em Desenvolvimento</option>
+                            <option value="Demo / Protótipo">Demo / Protótipo</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Link de Download / Jogar *</label><input type="url" id="link_download" required></div>
+                    <div class="form-group"><label>Detalhes do Arquivo</label><input type="text" id="detalhes_arquivo" placeholder="v1.0 • 120 MB"></div>
+                    <div class="form-group"><label>URL da Mini Capa (Quadrada)</label><input type="url" id="capa_url"></div>
+                    <div class="form-group"><label>URL do Banner Superior</label><input type="url" id="banner_url"></div>
+
+                    <!-- Novo Campo: Vídeo do YouTube -->
+                    <div class="form-group full">
+                        <label>🎬 Link do Trailer no YouTube (Opcional)</label>
+                        <input type="url" id="youtube_url" placeholder="https://www.youtube.com/watch?v=... ou https://youtu.be/...">
+                    </div>
+
+                    <div class="form-group full"><label>URLs das Screenshots (separadas por vírgula)</label><input type="text" id="screenshots"></div>
+
+                    <!-- Nova Seção: Múltiplos Estúdios e Contribuição -->
+                    <div class="form-group full">
+                        <label>🏢 Estúdios Participantes e Funções (Opcional)</label>
+                        <div class="studios-box">
+                            <div id="studios-rows-container"></div>
+                            <button type="button" class="btn-add-studio" onclick="adicionarLinhaEstudio()">+ Adicionar Estúdio ao Projeto</button>
+                        </div>
+                    </div>
+
+                    <!-- Seletor de Cores -->
+                    <div class="form-group full">
+                        <label>🎨 Tema de Cores da Página</label>
+                        <div class="theme-box">
+                            <div class="presets-row">
+                                <button type="button" class="preset-btn" onclick="aplicarTema('#38bdf8', '#090d16')"><span class="preset-dot" style="background:#38bdf8"></span> Azul Cyber</button>
+                                <button type="button" class="preset-btn" onclick="aplicarTema('#a855f7', '#0f071c')"><span class="preset-dot" style="background:#a855f7"></span> Roxo Místico</button>
+                                <button type="button" class="preset-btn" onclick="aplicarTema('#10b981', '#04130e')"><span class="preset-dot" style="background:#10b981"></span> Verde Floresta</button>
+                                <button type="button" class="preset-btn" onclick="aplicarTema('#ef4444', '#160808')"><span class="preset-dot" style="background:#ef4444"></span> Vermelho Terror</button>
+                                <button type="button" class="preset-btn" onclick="aplicarTema('#f59e0b', '#140e04')"><span class="preset-dot" style="background:#f59e0b"></span> Ouro Épico</button>
+                            </div>
+                            <div class="color-pickers-row">
+                                <div class="color-input-wrap">
+                                    <input type="color" id="cor_principal" value="#38bdf8" oninput="atualizarPreview()">
+                                    <span id="hex-principal" style="font-family:monospace;">#38bdf8 (Destaque)</span>
+                                </div>
+                                <div class="color-input-wrap">
+                                    <input type="color" id="cor_fundo" value="#090d16" oninput="atualizarPreview()">
+                                    <span id="hex-fundo" style="font-family:monospace;">#090d16 (Fundo)</span>
+                                </div>
+                            </div>
+                            <div class="theme-preview-card" id="preview-card" style="background:#090d16;border-color:#38bdf8;">
+                                <strong style="color:#fff;">Prévia das Cores</strong>
+                                <span id="preview-btn" style="background:#38bdf8;color:#090d16;padding:0.4rem 0.9rem;border-radius:6px;font-weight:800;font-size:0.85rem;">⬇ Baixar Jogo</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group full"><label>Descrição e Controles *</label><textarea id="descricao" rows="5" required></textarea></div>
+                </div>
+                <button type="submit" id="submit-btn" class="btn-publish">Criar Página do Jogo</button>
+            </form>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const sb = supabase.createClient('https://jrmghivoekfflxyeyklw.supabase.co', 'sb_publishable_ap-u9caR-U2078nM82E_7A_Ay1E5GpJ');
+        const user = JSON.parse(localStorage.getItem('indiehub_user') || 'null');
+        const editId = new URLSearchParams(window.location.search).get('edit');
+        let listaEstudiosDisponiveis = [];
+
+        function aplicarTema(p, f) {
+            document.getElementById('cor_principal').value = p;
+            document.getElementById('cor_fundo').value = f;
+            atualizarPreview();
+        }
+
+        function atualizarPreview() {
+            const p = document.getElementById('cor_principal').value;
+            const f = document.getElementById('cor_fundo').value;
+            document.getElementById('hex-principal').textContent = `${p} (Destaque)`;
+            document.getElementById('hex-fundo').textContent = `${f} (Fundo)`;
+            document.getElementById('preview-card').style.backgroundColor = f;
+            document.getElementById('preview-card').style.borderColor = p;
+            document.getElementById('preview-btn').style.backgroundColor = p;
+        }
+
+        function adicionarLinhaEstudio(estudioId = '', funcao = '') {
+            const container = document.getElementById('studios-rows-container');
+            const row = document.createElement('div');
+            row.className = 'studio-row';
+
+            const options = listaEstudiosDisponiveis.map(est =>
+                `<option value="${est.id}" ${String(est.id) === String(estudioId) ? 'selected' : ''}>${est.nome}</option>`
+            ).join('');
+
+            row.innerHTML = `
+                <select class="studio-select" required>
+                    <option value="">Selecione um estúdio...</option>
+                    ${options}
+                </select>
+                <input type="text" class="studio-role" placeholder="O que fez? (Ex: Programação, Arte 3D, Trilha)" value="${funcao}" required>
+                <button type="button" class="btn-remove-row" onclick="this.parentElement.remove()">✕</button>
+            `;
+            container.appendChild(row);
+        }
+
+        async function iniciar() {
+            if (!user || user.tipo_conta !== 'profissional') {
+                alert('Acesso restrito: Apenas usuários Profissionais podem publicar ou editar jogos.');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            document.getElementById('publish-box').style.display = 'block';
+            document.getElementById('autor').value = user.nome;
+
+            // Carrega estúdios registrados para o dropdown
+            const { data: estudios } = await sb.from('estudios').select('id, nome').order('nome');
+            listaEstudiosDisponiveis = estudios || [];
+
+            // Se estiver no modo EDIÇÃO (?edit=ID), preenche todos os campos
+            if (editId) {
+                document.getElementById('page-heading').textContent = '✏️ Editar Lançamento';
+                document.getElementById('page-subtitle').textContent = 'Atualize as informações, trailer, estúdios ou cores do seu jogo.';
+                document.getElementById('submit-btn').textContent = 'Salvar Alterações';
+
+                const { data: jogo, error } = await sb.from('jogos').select('*').eq('id', editId).single();
+                if (error || !jogo) {
+                    alert('Jogo não encontrado.');
+                    window.location.href = 'index.html';
+                    return;
+                }
+
+                // Verifica se o usuário é o dono (se o jogo tiver criador_email salvo)
+                if (jogo.criador_email && jogo.criador_email !== user.email) {
+                    alert('Você só pode editar jogos criados por você.');
+                    window.location.href = `jogo.html?id=${editId}`;
+                    return;
+                }
+
+                document.getElementById('titulo').value = jogo.titulo || '';
+                document.getElementById('autor').value = jogo.autor || '';
+                document.getElementById('subtitulo').value = jogo.subtitulo || '';
+                document.getElementById('genero').value = jogo.genero || '';
+                document.getElementById('plataformas').value = jogo.plataformas || '';
+                document.getElementById('engine').value = jogo.engine || '';
+                document.getElementById('status').value = jogo.status || 'Lançado';
+                document.getElementById('link_download').value = jogo.link_download || '';
+                document.getElementById('detalhes_arquivo').value = jogo.detalhes_arquivo || '';
+                document.getElementById('capa_url').value = jogo.capa_url || '';
+                document.getElementById('banner_url').value = jogo.banner_url || '';
+                document.getElementById('youtube_url').value = jogo.youtube_url || '';
+                document.getElementById('screenshots').value = (jogo.screenshots || []).join(', ');
+                document.getElementById('descricao').value = jogo.descricao || '';
+
+                if (jogo.cor_principal && jogo.cor_fundo) {
+                    aplicarTema(jogo.cor_principal, jogo.cor_fundo);
+                }
+
+                if (jogo.estudios_colaboradores && Array.isArray(jogo.estudios_colaboradores)) {
+                    jogo.estudios_colaboradores.forEach(item => adicionarLinhaEstudio(item.id, item.funcao));
+                }
+            }
+        }
+
+        document.getElementById('publish-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true; btn.textContent = 'Salvando...';
+
+            const rawShots = document.getElementById('screenshots').value;
+            const shots = rawShots ? rawShots.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+            // Coleta todos os estúdios adicionados e suas respectivas funções
+            const estudiosColab = [];
+            document.querySelectorAll('.studio-row').forEach(row => {
+                const select = row.querySelector('.studio-select');
+                const role = row.querySelector('.studio-role').value.trim();
+                if (select.value && role) {
+                    estudiosColab.push({
+                        id: Number(select.value),
+                        nome: select.options[select.selectedIndex].text,
+                        funcao: role
+                    });
+                }
+            });
+
+            const payload = {
+                titulo: document.getElementById('titulo').value.trim(),
+                autor: document.getElementById('autor').value.trim(),
+                subtitulo: document.getElementById('subtitulo').value.trim(),
+                genero: document.getElementById('genero').value.trim() || 'Indie',
+                plataformas: document.getElementById('plataformas').value.trim() || 'PC',
+                engine: document.getElementById('engine').value.trim() || '-',
+                status: document.getElementById('status').value,
+                link_download: document.getElementById('link_download').value.trim(),
+                detalhes_arquivo: document.getElementById('detalhes_arquivo').value.trim() || 'v1.0',
+                capa_url: document.getElementById('capa_url').value.trim() || 'https://placehold.co/300x300/1e293b/38bdf8?text=Capa',
+                banner_url: document.getElementById('banner_url').value.trim() || 'https://placehold.co/1400x300/1e1b4b/38bdf8?text=IndieHub',
+                youtube_url: document.getElementById('youtube_url').value.trim() || null,
+                screenshots: shots,
+                estudios_colaboradores: estudiosColab,
+                cor_principal: document.getElementById('cor_principal').value,
+                cor_fundo: document.getElementById('cor_fundo').value,
+                descricao: document.getElementById('descricao').value.trim()
+            };
+
+            if (editId) {
+                const { error } = await sb.from('jogos').update(payload).eq('id', editId);
+                if (error) {
+                    alert('Erro ao atualizar: ' + error.message);
+                    btn.disabled = false; btn.textContent = 'Salvar Alterações';
+                } else {
+                    window.location.href = `jogo.html?id=${editId}`;
+                }
+            } else {
+                payload.criador_email = user.email;
+                const { data, error } = await sb.from('jogos').insert([payload]).select();
+                if (error) {
+                    alert('Erro ao publicar: ' + error.message);
+                    btn.disabled = false; btn.textContent = 'Criar Página do Jogo';
+                } else {
+                    window.location.href = `jogo.html?id=${data[0].id}`;
+                }
+            }
+        });
+
+        iniciar();
+    </script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo | IndieHub</title>
+    <style>
+        :root { --accent: #38bdf8; --bg-page: #090d16; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-page); color: #e2e8f0; line-height: 1.6; transition: background-color 0.3s; }
+        .container { width: 92%; max-width: 1150px; margin: 0 auto; }
+
+        .navbar { background-color: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding: 0.9rem 0; position: sticky; top: 0; z-index: 100; }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: 800; color: #fff; text-decoration: none; }
+        .logo span { color: var(--accent); }
+        .nav-links { list-style: none; display: flex; align-items: center; gap: 1.5rem; }
+        .nav-links a { color: #cbd5e1; text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+        .nav-links a:hover { color: var(--accent); }
+
+        .game-banner { height: 240px; background: linear-gradient(135deg, #1e1b4b, var(--bg-page)); background-size: cover; background-position: center; position: relative; }
+        .banner-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2), var(--bg-page)); }
+
+        .main-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: -65px; position: relative; z-index: 10; padding-bottom: 4rem; }
+        .game-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .game-header h1 { font-size: 2.5rem; color: #fff; line-height: 1.1; margin-bottom: 0.4rem; }
+        .game-tagline { color: #94a3b8; font-size: 1.1rem; }
+
+        .btn-edit-game { background: rgba(15, 23, 42, 0.9); border: 1px solid var(--accent); color: var(--accent); padding: 0.55rem 1.1rem; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 0.9rem; display: none; transition: background 0.2s; }
+        .btn-edit-game:hover { background: var(--accent); color: #090d16; }
+
+        /* Player do YouTube */
+        .video-box { background: rgba(17, 24, 39, 0.85); padding: 1rem; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 1.5rem; }
+        .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; }
+        .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+
+        .media-gallery { background: rgba(17, 24, 39, 0.85); padding: 1rem; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 1.5rem; }
+        .main-preview img { width: 100%; border-radius: 8px; display: block; aspect-ratio: 16 / 9; object-fit: cover; }
+        .thumbnails { display: flex; gap: 0.75rem; margin-top: 0.75rem; overflow-x: auto; }
+        .thumb { width: 110px; height: 62px; object-fit: cover; border-radius: 6px; cursor: pointer; opacity: 0.6; border: 2px solid transparent; }
+        .thumb:hover, .thumb.active { opacity: 1; border-color: var(--accent); }
+
+        .download-box { background: rgba(17, 24, 39, 0.9); border: 1px solid var(--accent); border-radius: 12px; padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+        .download-info h2 { font-size: 1.3rem; color: #fff; display: inline-block; margin-right: 0.6rem; }
+        .badge-free { background: var(--accent); color: #090d16; font-size: 0.75rem; font-weight: 800; padding: 0.2rem 0.6rem; border-radius: 4px; text-transform: uppercase; }
+        .file-details { color: #94a3b8; font-size: 0.9rem; margin-top: 0.3rem; }
+        .btn-download { background: var(--accent); color: #090d16; text-decoration: none; padding: 0.85rem 1.8rem; border-radius: 8px; font-weight: 800; font-size: 1.05rem; }
+
+        .game-description { background: rgba(17, 24, 39, 0.85); padding: 1.8rem; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); }
+        .game-description h2 { color: #fff; margin-bottom: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 0.5rem; }
+
+        .sidebar-card { background: rgba(17, 24, 39, 0.9); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; overflow: hidden; position: sticky; top: 80px; }
+        .game-cover { width: 100%; display: block; aspect-ratio: 16 / 9; object-fit: cover; }
+
+        .critic-widget { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.2rem; background: rgba(0, 0, 0, 0.35); border-bottom: 1px solid rgba(255, 255, 255, 0.08); text-decoration: none; color: inherit; }
+        .critic-widget-label strong { display: block; color: #fff; font-size: 0.95rem; }
+        .critic-widget-label span { color: var(--accent); font-size: 0.8rem; font-weight: 600; }
+        .critic-score-box { width: 52px; height: 52px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: 900; }
+        .score-high { background: #10b981; color: #022c22; }
+        .score-mid { background: #f59e0b; color: #451a03; }
+        .score-low { background: #ef4444; color: #fff; }
+        .score-none { background: #1e293b; color: #64748b; font-size: 0.95rem; border: 1px solid #334155; }
+
+        .info-list { padding: 1.2rem; }
+        .info-item { display: flex; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.9rem; }
+        .info-item:last-child { border-bottom: none; }
+        .info-item .label { color: #94a3b8; }
+        .info-item .value { color: #f8fafc; font-weight: 500; text-align: right; }
+        .info-item .highlight { color: var(--accent); font-weight: 700; }
+
+        /* Lista de Estúdios Colaboradores na Sidebar */
+        .studios-credits { padding: 1rem 1.2rem 1.3rem; border-top: 1px solid rgba(255, 255, 255, 0.08); background: rgba(0, 0, 0, 0.2); }
+        .studios-credits h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 0.75rem; }
+        .studio-credit-item { display: block; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); padding: 0.6rem 0.8rem; border-radius: 8px; margin-bottom: 0.55rem; text-decoration: none; transition: border-color 0.2s; }
+        .studio-credit-item:hover { border-color: var(--accent); }
+        .studio-credit-item strong { display: block; color: var(--accent); font-size: 0.92rem; }
+        .studio-credit-item span { color: #cbd5e1; font-size: 0.8rem; }
+
+        .footer { background: rgba(0, 0, 0, 0.4); color: #64748b; text-align: center; padding: 1.5rem 0; font-size: 0.9rem; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+        @media (max-width: 850px) { .main-layout { grid-template-columns: 1fr; } .sidebar-card { position: static; } }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-content">
+            <a href="index.html" class="logo">🎮 Indie<span>Hub</span></a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="index.html">Início</a></li>
+                    <li><a href="jogos.html">Explorar Jogos</a></li>
+                    <li><a href="criticas.html">Críticas</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="game-banner" id="game-banner"><div class="banner-overlay"></div></section>
+
+    <main class="container main-layout">
+        <div class="left-column">
+            <div class="game-header">
+                <div>
+                    <h1 id="game-title">Carregando jogo...</h1>
+                    <p class="game-tagline" id="game-tagline"></p>
+                </div>
+                <a href="#" id="btn-edit-game" class="btn-edit-game">✏️ Editar Lançamento</a>
+            </div>
+
+            <!-- Trailer do YouTube (exibido se houver link) -->
+            <div class="video-box" id="video-box" style="display: none;">
+                <div class="video-wrapper">
+                    <iframe id="youtube-iframe" src="" allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <div class="media-gallery">
+                <div class="main-preview"><img id="current-media" src="https://placehold.co/800x450/1e293b/38bdf8?text=Preview"></div>
+                <div class="thumbnails" id="thumbnails"></div>
+            </div>
+
+            <div class="download-box">
+                <div class="download-info">
+                    <h2>Baixar / Jogar</h2>
+                    <span class="badge-free">Disponível</span>
+                    <p class="file-details" id="file-details">Versão 1.0</p>
+                </div>
+                <a href="#" id="download-btn" target="_blank" class="btn-download">⬇ Acessar Jogo</a>
+            </div>
+
+            <section class="game-description">
+                <h2>Sobre o Jogo</h2>
+                <div id="game-about" style="white-space: pre-line; color: #cbd5e1;"></div>
+            </section>
+        </div>
+
+        <aside class="right-sidebar">
+            <div class="sidebar-card">
+                <img id="game-cover" src="https://placehold.co/400x225/0f172a/ffffff?text=Capa" class="game-cover">
+
+                <a href="#" id="critic-widget-link" class="critic-widget">
+                    <div class="critic-widget-label">
+                        <strong>Nota da Crítica</strong>
+                        <span id="critic-widget-sub">Ver avaliações / Votar →</span>
+                    </div>
+                    <div id="critic-widget-score" class="critic-score-box score-none">TBD</div>
+                </a>
+
+                <div class="info-list">
+                    <div class="info-item"><span class="label">Status</span><span class="value" id="game-status">-</span></div>
+                    <div class="info-item"><span class="label">Criador</span><span class="value highlight" id="game-author">-</span></div>
+                    <div class="info-item"><span class="label">Gênero</span><span class="value" id="game-genre">-</span></div>
+                    <div class="info-item"><span class="label">Plataformas</span><span class="value" id="game-platforms">-</span></div>
+                    <div class="info-item"><span class="label">Engine</span><span class="value" id="game-engine">-</span></div>
+                </div>
+
+                <!-- Estúdios Envolvidos e Funções -->
+                <div class="studios-credits" id="studios-credits" style="display: none;">
+                    <h3>🏢 Estúdios Envolvidos</h3>
+                    <div id="studios-credits-list"></div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <footer class="footer"><div class="container"><p>&copy; 2026 IndieHub</p></div></footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const sb = supabase.createClient('https://jrmghivoekfflxyeyklw.supabase.co', 'sb_publishable_ap-u9caR-U2078nM82E_7A_Ay1E5GpJ');
+        const user = JSON.parse(localStorage.getItem('indiehub_user') || 'null');
+
+        function trocarMidia(el) {
+            document.getElementById('current-media').src = el.src;
+            document.querySelectorAll('.thumb').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function extrairEmbedYoutube(url) {
+            if (!url) return null;
+            const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+            const match = url.match(regExp);
+            return match ? `https://www.youtube.com/embed/${match[1]}` : null;
+        }
+
+        async function carregarJogo() {
+            const id = new URLSearchParams(window.location.search).get('id');
+            if (!id) { document.getElementById('game-title').textContent = 'Selecione um jogo no catálogo'; return; }
+
+            const [{ data: j, error }, { data: criticas }] = await Promise.all([
+                sb.from('jogos').select('*').eq('id', id).single(),
+                sb.from('criticas').select('media_final').eq('jogo_id', id)
+            ]);
+
+            if (error || !j) { document.getElementById('game-title').textContent = 'Jogo não encontrado'; return; }
+
+            // Exibe botão de Editar se o usuário logado for Profissional e dono (ou jogo legado sem criador_email)
+            if (user && user.tipo_conta === 'profissional' && (!j.criador_email || j.criador_email === user.email)) {
+                const editBtn = document.getElementById('btn-edit-game');
+                editBtn.href = `publicar.html?edit=${j.id}`;
+                editBtn.style.display = 'inline-block';
+            }
+
+            // Aplica cores personalizadas
+            if (j.cor_principal) document.documentElement.style.setProperty('--accent', j.cor_principal);
+            if (j.cor_fundo) document.documentElement.style.setProperty('--bg-page', j.cor_fundo);
+
+            // Incorpora trailer do YouTube se houver
+            const embedUrl = extrairEmbedYoutube(j.youtube_url);
+            if (embedUrl) {
+                document.getElementById('youtube-iframe').src = embedUrl;
+                document.getElementById('video-box').style.display = 'block';
+            }
+
+            // Renderiza estúdios colaboradores e o que cada um fez
+            if (j.estudios_colaboradores && j.estudios_colaboradores.length > 0) {
+                document.getElementById('studios-credits').style.display = 'block';
+                document.getElementById('studios-credits-list').innerHTML = j.estudios_colaboradores.map(est => `
+                    <a href="studio.html?id=${est.id}" class="studio-credit-item">
+                        <strong>${est.nome}</strong>
+                        <span>${est.funcao}</span>
+                    </a>
+                `).join('');
+            }
+
+            document.title = `${j.titulo} | IndieHub`;
+            document.getElementById('game-title').textContent = j.titulo;
+            document.getElementById('game-tagline').textContent = j.subtitulo || '';
+            document.getElementById('file-details').textContent = j.detalhes_arquivo || 'Versão Oficial';
+            document.getElementById('download-btn').href = j.link_download;
+            document.getElementById('game-about').textContent = j.descricao || '';
+
+            document.getElementById('game-status').textContent = j.status || 'Lançado';
+            document.getElementById('game-author').textContent = j.autor;
+            document.getElementById('game-genre').textContent = j.genero || 'Indie';
+            document.getElementById('game-platforms').textContent = j.plataformas || 'PC';
+            document.getElementById('game-engine').textContent = j.engine || '-';
+
+            document.getElementById('critic-widget-link').href = `critica-jogo.html?id=${j.id}`;
+            if (criticas && criticas.length > 0) {
+                const media = criticas.reduce((acc, c) => acc + Number(c.media_final), 0) / criticas.length;
+                const scoreBox = document.getElementById('critic-widget-score');
+                scoreBox.textContent = media.toFixed(1);
+                scoreBox.className = `critic-score-box ${media >= 7.5 ? 'score-high' : (media >= 5.0 ? 'score-mid' : 'score-low')}`;
+                document.getElementById('critic-widget-sub').textContent = `Baseado em ${criticas.length} ${criticas.length === 1 ? 'crítica' : 'críticas'} →`;
+            }
+
+            if (j.capa_url) document.getElementById('game-cover').src = j.capa_url;
+            if (j.banner_url) document.getElementById('game-banner').style.backgroundImage = `url('${j.banner_url}')`;
+
+            const galeria = (j.screenshots && j.screenshots.length > 0) ? j.screenshots : (j.capa_url ? [j.capa_url] : []);
+            if (galeria.length > 0) {
+                document.getElementById('current-media').src = galeria[0];
+                document.getElementById('thumbnails').innerHTML = galeria.map((url, idx) =>
+                    `<img src="${url}" class="thumb ${idx === 0 ? 'active' : ''}" onclick="trocarMidia(this)">`
+                ).join('');
+            }
+        }
+        carregarJogo();
+    </script>
+</body>
+</html>
